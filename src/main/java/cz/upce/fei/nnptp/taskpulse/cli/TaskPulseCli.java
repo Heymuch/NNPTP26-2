@@ -134,7 +134,7 @@ public class TaskPulseCli {
         out.println("  worklog log <task-id> <durationMinutes> --author <author> [--desc <description>]");
         out.println("  worklog list <task-id>");
         out.println("  " + ReportCliHandler.USAGE);
-        out.println("    Without --output, prints to the console. Existing files are never overwritten.");
+        out.println("    Without --output, prints to the console. Existing files are replaced only with --overwrite.");
         out.println("  workspace export <archive.zip>");
         out.println("  workspace import <archive.zip|csv-directory> (replaces current workspace)");
         out.println("  exit / quit");

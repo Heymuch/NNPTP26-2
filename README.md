@@ -32,6 +32,17 @@ task add <project-id> <title> [description] [--priority <priority>] [--estimate 
 Defaults are `MEDIUM` priority, no estimate or due date.
 An invalid or unknown option is rejected and task is not created.
 
+## Report export
+
+```text
+report export <project-id> --format <markdown|json> [--output <file-path> [--overwrite]]
+```
+
+Without `--output`, the report is printed to the console. With `--output`, an
+existing file is never replaced by default and the command fails with an error.
+Add `--overwrite` to explicitly allow replacing an existing report file;
+`--overwrite` is rejected when no `--output` is given.
+
 ## Workspace backup and restore (FEATURE-005)
 
 Use the following commands either interactively or as application arguments:
