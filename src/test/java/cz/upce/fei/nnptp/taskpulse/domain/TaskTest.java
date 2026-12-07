@@ -150,4 +150,34 @@ class TaskTest {
         assertThat(task.getTotalRecordedMinutes()).isEqualTo(75L);
         assertThat(task.getVarianceMinutes()).isEqualTo(15L);
     }
+
+    @Test
+    void moveToProjectChangesProjectAndKeepsTaskData() {
+        UUID originalProjectId = UUID.randomUUID();
+        UUID targetProjectId = UUID.randomUUID();
+        Task task = new Task(originalProjectId, "Move me");
+        task.addLabel("backend");
+        UUID taskId = task.getId();
+
+        task.moveToProject(targetProjectId);
+
+        assertThat(task.getProjectId()).isEqualTo(targetProjectId);
+        assertThat(task.getId()).isEqualTo(taskId);
+        assertThat(task.getTitle()).isEqualTo("Move me");
+        assertThat(task.getLabels()).containsExactly("backend");
+    }
+
+    @Test
+    void moveToProjectRejectsNullAndCurrentProject() {
+        UUID projectId = UUID.randomUUID();
+        Task task = new Task(projectId, "Stay");
+
+        assertThatThrownBy(() -> task.moveToProject(null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("Target project ID must not be null");
+        assertThatThrownBy(() -> task.moveToProject(projectId))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("already in project");
+        assertThat(task.getProjectId()).isEqualTo(projectId);
+    }
 }

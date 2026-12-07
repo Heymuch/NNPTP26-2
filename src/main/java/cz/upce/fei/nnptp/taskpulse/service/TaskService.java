@@ -77,6 +77,16 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
+    public Task moveTask(UUID taskId, UUID targetProjectId) {
+        Task task = getTask(taskId);
+        Objects.requireNonNull(targetProjectId, "Target project ID must not be null");
+        if (!projectRepository.existsById(targetProjectId)) {
+            throw new ResourceNotFoundException("Project not found with id: " + targetProjectId);
+        }
+        task.moveToProject(targetProjectId);
+        return taskRepository.save(task);
+    }
+
     public void deleteTask(UUID id) {
         getTask(id);
         taskRepository.deleteById(id);
