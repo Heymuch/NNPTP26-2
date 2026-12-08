@@ -57,6 +57,14 @@ project/task references are rejected before the current session is changed.
 Each imported CSV file is limited to 64 MiB of uncompressed data. Other files in a
 CSV directory are ignored. Paths containing spaces should be quoted interactively.
 
+## Recorded time limit
+
+The total recorded time of one task can be at most 9223372036854775807 minutes.
+A worklog that would push a task past this limit is rejected and the task is left
+unchanged. Workspace files containing such worklogs fail to load with an error.
+A report export fails with an error when the recorded time of the whole project
+exceeds the same limit.
+
 ## CSV quoting
 
 Fields containing commas, double quotes or line breaks must be enclosed in double
