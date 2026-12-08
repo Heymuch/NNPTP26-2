@@ -31,7 +31,7 @@ final class ProjectCliHandler implements CliCommandHandler {
         String action = args.get(0).toLowerCase(Locale.ROOT);
         switch (action) {
             case "add" -> {
-                if (args.size() < 2) {
+                if (args.size() < 2 || args.size() > 3) {
                     err.println("Usage: project add <name> [description]");
                     return;
                 }
@@ -62,7 +62,7 @@ final class ProjectCliHandler implements CliCommandHandler {
                 out.println("Description: " + p.getDescription());
             }
             case "edit" -> {
-                if (args.size() < 3) {
+                if (args.size() < 3 || args.size() > 4) {
                     err.println("Usage: project edit <project-id> <name> [description]");
                     return;
                 }

@@ -93,6 +93,23 @@ class ProjectCliHandlerTest {
     }
 
     @Test
+    void addRejectsExtraArgumentsWithoutCreatingProject() {
+        handler.handle(List.of("add", "My", "new", "project"));
+        assertThat(service.listProjects()).isEmpty();
+        assertThat(stderr.toString(StandardCharsets.UTF_8)).contains("Usage: project add <name> [description]");
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).doesNotContain("Project created:");
+    }
+
+    @Test
+    void editRejectsExtraArgumentsWithoutChangingProject() {
+        var project = service.createProject("Old", "Old description");
+        handler.handle(List.of("edit", project.getId().toString(), "New", "name", "here"));
+        assertThat(service.getProject(project.getId()).getName()).isEqualTo("Old");
+        assertThat(service.getProject(project.getId()).getDescription()).isEqualTo("Old description");
+        assertThat(stderr.toString(StandardCharsets.UTF_8)).contains("Usage: project edit <project-id> <name> [description]");
+    }
+
+    @Test
     void deleteRemovesExistingProject() {
         var project = service.createProject("Temporary", "");
         input[0] = "y";
