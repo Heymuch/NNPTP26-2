@@ -71,6 +71,12 @@ existing file is never replaced by default and the command fails with an error.
 Add `--overwrite` to explicitly allow replacing an existing report file;
 `--overwrite` is rejected when no `--output` is given.
 
+Both formats contain the project name and ID, task counts by state, the overdue
+count, total recorded, estimated and variance minutes, and a row per task.
+In Markdown reports, project and task text is escaped so that HTML and Markdown
+syntax (such as `*`, `_`, `` ` ``, `[`, `]`, `~` and `|`) is shown literally.
+Unestimated tasks show `-` in Markdown and `null` in JSON.
+
 ## Workspace backup and restore (FEATURE-005)
 
 Use the following commands either interactively or as application arguments:

@@ -167,6 +167,27 @@ class MarkdownReportExporterTest {
     }
 
     @Test
+    void preservesLiteralMarkdownSyntaxInUserText() {
+        Project project = new Project("Course *bold* [x](http://e)", "desc _it_ `code`");
+        Task task = new Task(project.getId(), "Fix **this** ~~now~~");
+
+        String report = exporter.export(project, List.of(task), asOfDate);
+
+        assertThat(report.lines()).contains(
+                "# Project Summary: Course \\*bold\\* \\[x\\](http://e)",
+                "- **Description:** desc \\_it\\_ \\`code\\`");
+        assertThat(report).contains("| " + task.getId() + " | Fix \\*\\*this\\*\\* \\~\\~now\\~\\~ |");
+    }
+
+    @Test
+    void escapeInlineEscapesMarkdownSyntaxWithoutBreakingHtmlEntities() {
+        assertThat(MarkdownReportExporter.escapeInline("a\\b")).isEqualTo("a\\\\b");
+        assertThat(MarkdownReportExporter.escapeInline("snake_case")).isEqualTo("snake\\_case");
+        assertThat(MarkdownReportExporter.escapeInline("[<b>](&)")).isEqualTo("\\[&lt;b&gt;\\](&amp;)");
+        assertThat(MarkdownReportExporter.escapeInline("A|B")).isEqualTo("A|B");
+    }
+
+    @Test
     void exportDoesNotMutateProjectOrTasks() {
         UUID projectId = UUID.randomUUID();
         Project project = new Project(projectId, "Stable", "unchanged");

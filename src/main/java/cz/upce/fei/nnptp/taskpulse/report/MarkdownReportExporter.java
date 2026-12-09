@@ -16,6 +16,7 @@ import java.util.Objects;
 public final class MarkdownReportExporter implements ReportExporter {
 
     static final String UNESTIMATED = "-";
+    private static final String MARKDOWN_INLINE_SYNTAX = "\\`*_[]~";
 
     @Override
     public String export(Project project, List<Task> tasks, LocalDate asOfDate) {
@@ -118,26 +119,29 @@ public final class MarkdownReportExporter implements ReportExporter {
         return dueDate.toString();
     }
 
-    /**
-     * Preserves literal HTML tags and entities in table cells and keeps pipes
-     * and newlines from breaking the table structure.
-     */
     static String escapeCell(String value) {
-        return escapeInline(value)
-                .replace("\\", "\\\\")
-                .replace("|", "\\|");
+        return escapeInline(value).replace("|", "\\|");
     }
 
     static String escapeInline(String value) {
         if (value == null || value.isEmpty()) {
             return "";
         }
-        return value
+        String htmlEscaped = value
                 .replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")
                 .replace("\r\n", " ")
                 .replace('\n', ' ')
                 .replace('\r', ' ');
+        StringBuilder escaped = new StringBuilder(htmlEscaped.length());
+        for (int index = 0; index < htmlEscaped.length(); index++) {
+            char character = htmlEscaped.charAt(index);
+            if (MARKDOWN_INLINE_SYNTAX.indexOf(character) >= 0) {
+                escaped.append('\\');
+            }
+            escaped.append(character);
+        }
+        return escaped.toString();
     }
 }

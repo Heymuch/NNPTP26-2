@@ -23,7 +23,7 @@ This is the single progress-tracking list for proposed fixes, refactoring, featu
 
 ## Features
 
-- [ ] **FEATURE-001 — (Incomplete, needs Markdown support.) Export project summary reports**: Implement FR-08 project metrics and task breakdowns in Markdown and JSON, including task counts by state, overdue counts, total recorded time, and estimate variance. Use `ReportExporter` strategies for Markdown and JSON.
+- [x] **FEATURE-001 — (Incomplete, needs Markdown support.) Export project summary reports**: Implement FR-08 project metrics and task breakdowns in Markdown and JSON, including task counts by state, overdue counts, total recorded time, and estimate variance. Use `ReportExporter` strategies for Markdown and JSON.
 - [x] **FEATURE-002 — Add the report export CLI command**: Support `report export <project-id> --format <markdown|json> [--output <file-path>]`.
 - [x] **FEATURE-003 — Add task list sorting and date filters**: Support `--sort title|priority|duedate`, `--from <date>`, `--to <date>`, and `--overdue` in `task list`.
 - [ ] **FEATURE-004 — Highlight tasks over estimate**: Add a CLI view or `task list --exceeded` option for tasks whose recorded time exceeds their estimate.
