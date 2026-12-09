@@ -264,4 +264,73 @@ class TaskServiceTest {
         TaskQuery query = TaskQuery.builder().varianceThresholdMinutes(threshold).build();
         assertThat(taskService.findTasks(query)).isEqualTo(expectedMatch ? List.of(task) : List.of());
     }
+
+    @Test
+    void moveTaskToExistingProjectPreservesTaskData() {
+        Project source = projectService.createProject("Source", "");
+        Project target = projectService.createProject("Target", "");
+        LocalDate dueDate = LocalDate.of(2026, 11, 30);
+        Task task = taskService.createTask(source.getId(), "Move me", "Description", Priority.HIGH, 60, dueDate);
+        taskService.addLabel(task.getId(), "backend");
+        taskService.transitionTask(task.getId(), TaskState.IN_PROGRESS);
+        taskService.logWork(task.getId(), 30, "Dev", "First pass");
+
+        Task moved = taskService.moveTask(task.getId(), target.getId());
+
+        assertThat(moved.getId()).isEqualTo(task.getId());
+        assertThat(moved.getProjectId()).isEqualTo(target.getId());
+        assertThat(moved.getState()).isEqualTo(TaskState.IN_PROGRESS);
+        assertThat(moved.getPriority()).isEqualTo(Priority.HIGH);
+        assertThat(moved.getEstimatedMinutes()).isEqualTo(60);
+        assertThat(moved.getDueDate()).isEqualTo(dueDate);
+        assertThat(moved.getLabels()).containsExactly("backend");
+        assertThat(moved.getTotalRecordedMinutes()).isEqualTo(30L);
+        assertThat(taskService.listTasksForProject(source.getId())).isEmpty();
+        assertThat(taskService.listTasksForProject(target.getId())).containsExactly(moved);
+    }
+
+    @Test
+    void moveTaskToUnknownProjectIsRejectedWithoutChangingTask() {
+        Project source = projectService.createProject("Source", "");
+        Task task = taskService.createTask(source.getId(), "Stay", "", Priority.MEDIUM, null, null);
+        UUID unknownProjectId = UUID.randomUUID();
+
+        assertThatThrownBy(() -> taskService.moveTask(task.getId(), unknownProjectId))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Project not found with id: " + unknownProjectId);
+
+        assertThat(taskService.getTask(task.getId()).getProjectId()).isEqualTo(source.getId());
+        assertThat(taskService.listTasksForProject(source.getId())).containsExactly(task);
+    }
+
+    @Test
+    void moveTaskRejectsUnknownTaskMissingTargetAndCurrentProject() {
+        Project source = projectService.createProject("Source", "");
+        Task task = taskService.createTask(source.getId(), "Stay", "", Priority.MEDIUM, null, null);
+        UUID unknownTaskId = UUID.randomUUID();
+
+        assertThatThrownBy(() -> taskService.moveTask(unknownTaskId, source.getId()))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Task not found with id: " + unknownTaskId);
+        assertThatThrownBy(() -> taskService.moveTask(task.getId(), null))
+                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> taskService.moveTask(task.getId(), source.getId()))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("already in project");
+        assertThat(taskService.getTask(task.getId()).getProjectId()).isEqualTo(source.getId());
+    }
+
+    @Test
+    void movingLastTaskAllowsDeletingTheSourceProject() {
+        Project source = projectService.createProject("Source", "");
+        Project target = projectService.createProject("Target", "");
+        Task task = taskService.createTask(source.getId(), "Move me", "", Priority.MEDIUM, null, null);
+
+        taskService.moveTask(task.getId(), target.getId());
+        projectService.deleteProject(source.getId());
+
+        assertThat(projectService.listProjects()).containsExactly(target);
+        assertThatThrownBy(() -> projectService.deleteProject(target.getId()))
+                .isInstanceOf(ValidationException.class);
+    }
 }

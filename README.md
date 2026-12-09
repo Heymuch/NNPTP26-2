@@ -32,6 +32,16 @@ task add <project-id> <title> [description] [--priority <priority>] [--estimate 
 Defaults are `MEDIUM` priority, no estimate or due date.
 An invalid or unknown option is rejected and task is not created.
 
+## Moving tasks between projects
+
+```text
+task move <task-id> <project-id>
+```
+
+Moves a task to another existing project. The task keeps its identifier, state,
+labels, estimate, due date and worklogs. An unknown target project or the task's
+current project is rejected and the task is left unchanged.
+
 ## Report export
 
 ```text

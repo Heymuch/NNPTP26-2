@@ -14,7 +14,7 @@ import java.util.UUID;
 
 public class Task {
     private final UUID id;
-    private final UUID projectId;
+    private UUID projectId;
     private String title;
     private String description;
     private Priority priority;
@@ -66,6 +66,14 @@ public class Task {
 
     public UUID getProjectId() {
         return projectId;
+    }
+
+    public void moveToProject(UUID targetProjectId) {
+        Objects.requireNonNull(targetProjectId, "Target project ID must not be null");
+        if (targetProjectId.equals(projectId)) {
+            throw new ValidationException("Task is already in project " + targetProjectId);
+        }
+        this.projectId = targetProjectId;
     }
 
     public String getTitle() {
