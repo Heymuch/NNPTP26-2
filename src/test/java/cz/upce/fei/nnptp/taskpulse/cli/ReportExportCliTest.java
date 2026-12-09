@@ -250,6 +250,23 @@ class ReportExportCliTest {
         assertThat(stderr()).contains("Project not found");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"markdown", "json"})
+    void overflowingProjectTotalIsReportedWithoutCreatingOutputFile(String format) {
+        for (long minutes : new long[] {Long.MAX_VALUE, 1}) {
+            Task task = tasks.createTask(project.getId(), "Task " + minutes, "", Priority.MEDIUM, null, null);
+            tasks.transitionTask(task.getId(), TaskState.IN_PROGRESS);
+            tasks.logWork(task.getId(), minutes, "Developer", "");
+        }
+        Path file = directory.resolve("overflow." + format);
+
+        cli.executeLine("report export " + project.getId() + " --format " + format + " --output \"" + file + "\"");
+
+        assertThat(file).doesNotExist();
+        assertThat(stdout()).isEmpty();
+        assertThat(stderr()).contains("Error: Project total recorded minutes exceed the supported maximum");
+    }
+
     @Test
     void helpDocumentsFormatOutputAndOverwriteBehavior() {
         cli.executeLine("help");

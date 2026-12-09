@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -135,6 +136,60 @@ class TaskTest {
         task.transitionTo(TaskState.DONE);
 
         assertThat(task.isOverdue(today)).isFalse();
+    }
+
+    @Test
+    void rejectWorklogThatWouldOverflowTotalRecordedMinutes() {
+        Task task = new Task(UUID.randomUUID(), "Title");
+        task.transitionTo(TaskState.IN_PROGRESS);
+        task.addWorklog(new Worklog(LocalDateTime.now(), Long.MAX_VALUE, "Alice"));
+
+        assertThatThrownBy(() -> task.addWorklog(new Worklog(LocalDateTime.now(), 1, "Bob")))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("would exceed the maximum total recorded time");
+        assertThat(task.getWorklogs()).hasSize(1);
+        assertThat(task.getTotalRecordedMinutes()).isEqualTo(Long.MAX_VALUE);
+    }
+
+    @Test
+    void acceptWorklogThatReachesExactlyTheMaximumTotal() {
+        Task task = new Task(UUID.randomUUID(), "Title");
+        task.transitionTo(TaskState.IN_PROGRESS);
+        task.addWorklog(new Worklog(LocalDateTime.now(), Long.MAX_VALUE - 1, "Alice"));
+        task.addWorklog(new Worklog(LocalDateTime.now(), 1, "Bob"));
+
+        assertThat(task.getTotalRecordedMinutes()).isEqualTo(Long.MAX_VALUE);
+    }
+
+    @Test
+    void rejectRestoredWorklogThatWouldOverflowTotalRecordedMinutes() {
+        Task task = new Task(UUID.randomUUID(), "Title");
+        task.restoreWorklog(new Worklog(LocalDateTime.now(), Long.MAX_VALUE, "Alice"));
+
+        assertThatThrownBy(() -> task.restoreWorklog(new Worklog(LocalDateTime.now(), 1, "Bob")))
+                .isInstanceOf(ValidationException.class);
+        assertThat(task.getWorklogs()).hasSize(1);
+    }
+
+    @Test
+    void rejectInitialWorklogsWhoseTotalWouldOverflow() {
+        List<Worklog> worklogs = List.of(
+                new Worklog(LocalDateTime.now(), Long.MAX_VALUE, "Alice"),
+                new Worklog(LocalDateTime.now(), 1, "Bob"));
+
+        assertThatThrownBy(() -> new Task(UUID.randomUUID(), UUID.randomUUID(), "Title", "", Priority.LOW,
+                TaskState.IN_PROGRESS, null, null, null, worklogs))
+                .isInstanceOf(ValidationException.class);
+    }
+
+    @Test
+    void varianceStaysPositiveWhenTotalRecordedMinutesAreAtTheMaximum() {
+        Task task = new Task(UUID.randomUUID(), "Title");
+        task.setEstimatedMinutes(60);
+        task.transitionTo(TaskState.IN_PROGRESS);
+        task.addWorklog(new Worklog(LocalDateTime.now(), Long.MAX_VALUE, "Alice"));
+
+        assertThat(task.getVarianceMinutes()).isEqualTo(Long.MAX_VALUE - 60);
     }
 
     @Test

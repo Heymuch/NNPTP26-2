@@ -23,6 +23,7 @@ public class Task {
     private LocalDate dueDate;
     private final Set<String> labels = new LinkedHashSet<>();
     private final List<Worklog> worklogs = new ArrayList<>();
+    private long totalRecordedMinutes;
 
     public Task(UUID id, UUID projectId, String title, String description,
                 Priority priority, TaskState state, Integer estimatedMinutes,
@@ -43,7 +44,7 @@ public class Task {
         if (initialWorklogs != null) {
             for (Worklog worklog : initialWorklogs) {
                 Objects.requireNonNull(worklog, "Worklog must not be null");
-                this.worklogs.add(worklog);
+                appendWorklog(worklog);
             }
         }
     }
@@ -162,12 +163,25 @@ public class Task {
         if (this.state != TaskState.IN_PROGRESS) {
             throw new ValidationException("Worklog can only be added to a task in IN_PROGRESS state, but task is in " + this.state);
         }
-        this.worklogs.add(worklog);
+        appendWorklog(worklog);
     }
 
     public void restoreWorklog(Worklog worklog) {
         Objects.requireNonNull(worklog, "Worklog must not be null");
+        appendWorklog(worklog);
+    }
+
+    private void appendWorklog(Worklog worklog) {
+        long newTotalRecordedMinutes;
+        try {
+            newTotalRecordedMinutes = Math.addExact(totalRecordedMinutes, worklog.durationMinutes());
+        } catch (ArithmeticException e) {
+            throw new ValidationException("Worklog of " + worklog.durationMinutes()
+                    + " min would exceed the maximum total recorded time of " + Long.MAX_VALUE
+                    + " min for task " + id);
+        }
         this.worklogs.add(worklog);
+        this.totalRecordedMinutes = newTotalRecordedMinutes;
     }
 
     public void transitionTo(TaskState nextState) {
@@ -176,7 +190,7 @@ public class Task {
     }
 
     public long getTotalRecordedMinutes() {
-        return worklogs.stream().mapToLong(Worklog::durationMinutes).sum();
+        return totalRecordedMinutes;
     }
 
     public Long getVarianceMinutes() {
