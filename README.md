@@ -9,6 +9,8 @@ Use matching single or double quotes for arguments containing spaces, for exampl
 without changing data and displays an error asking you to close the quote. The
 interactive session stays open so you can enter a corrected command.
 Escaped quotes inside a quoted argument are treated as text, not closing quotes.
+`project add` and `project edit` reject extra arguments, so an unquoted name such as
+`project add My new project` prints usage instead of creating a project.
 
 ## CLI option values
 
