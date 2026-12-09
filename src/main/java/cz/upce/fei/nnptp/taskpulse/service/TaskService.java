@@ -63,6 +63,10 @@ public class TaskService {
         return taskRepository.findByProjectId(projectId);
     }
 
+    public ProjectSummary summarizeProject(UUID projectId) {
+        return ProjectSummary.of(listTasksForProject(projectId), LocalDate.now(clock));
+    }
+
     public Task updateTask(UUID id, String title, String description, Priority priority,
                            Integer estimatedMinutes, LocalDate dueDate) {
         Task task = getTask(id);

@@ -63,6 +63,35 @@ class TaskServiceTest {
     }
 
     @Test
+    void summarizeProjectCountsOnlyItsOwnTasksUsingServiceClock() {
+        Project project = projectService.createProject("Dev", "");
+        Project other = projectService.createProject("Other", "");
+        Task overdue = taskService.createTask(project.getId(), "Overdue", "", Priority.HIGH, null,
+                LocalDate.of(2026, 10, 20));
+        taskService.createTask(project.getId(), "Due today", "", Priority.LOW, null, LocalDate.of(2026, 10, 21));
+        taskService.transitionTask(overdue.getId(), TaskState.IN_PROGRESS);
+        taskService.logWork(overdue.getId(), 25, "Dev", "");
+        taskService.createTask(other.getId(), "Elsewhere", "", Priority.MEDIUM, null, LocalDate.of(2026, 1, 1));
+
+        ProjectSummary summary = taskService.summarizeProject(project.getId());
+
+        assertThat(summary.totalTaskCount()).isEqualTo(2);
+        assertThat(summary.taskCountByState().get(TaskState.TODO)).isEqualTo(1L);
+        assertThat(summary.taskCountByState().get(TaskState.IN_PROGRESS)).isEqualTo(1L);
+        assertThat(summary.overdueTaskCount()).isEqualTo(1);
+        assertThat(summary.totalRecordedMinutes()).isEqualTo(25);
+    }
+
+    @Test
+    void summarizeUnknownProjectIsRejected() {
+        UUID unknownProjectId = UUID.randomUUID();
+
+        assertThatThrownBy(() -> taskService.summarizeProject(unknownProjectId))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Project not found with id: " + unknownProjectId);
+    }
+
+    @Test
     void rejectBlankTitleWithoutChangingExistingTask() {
         Project project = projectService.createProject("Dev", "");
         Task task = taskService.createTask(project.getId(), "Original", "Description", Priority.HIGH, 30, null);

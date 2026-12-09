@@ -23,6 +23,22 @@ The estimate overrun filter accepts both `task list --exceeded 10` and
 estimate by more than 10 minutes. `--exceeded` and `--exceeded=` use a zero-minute
 threshold. Negative or invalid thresholds are rejected.
 
+## Project details
+
+```text
+project show <project-id>
+```
+
+Besides the project name and description, the output summarizes the project's tasks:
+the number of tasks in each state, how many of them are overdue and the total
+recorded minutes, for example:
+
+```text
+Tasks:       2 (TODO 1, IN_PROGRESS 1, BLOCKED 0, DONE 0)
+Overdue:     1
+Recorded:    45 min
+```
+
 ## Task creation options
 
 ```text
