@@ -42,6 +42,17 @@ Moves a task to another existing project. The task keeps its identifier, state,
 labels, estimate, due date and worklogs. An unknown target project or the task's
 current project is rejected and the task is left unchanged.
 
+## Report export
+
+```text
+report export <project-id> --format <markdown|json> [--output <file-path> [--overwrite]]
+```
+
+Without `--output`, the report is printed to the console. With `--output`, an
+existing file is never replaced by default and the command fails with an error.
+Add `--overwrite` to explicitly allow replacing an existing report file;
+`--overwrite` is rejected when no `--output` is given.
+
 ## Workspace backup and restore (FEATURE-005)
 
 Use the following commands either interactively or as application arguments:
